@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState , ,Suspense} from 'react';
 
 import PageLayout from '@/components/PageLayout';
 
@@ -44,7 +44,7 @@ export default function SettingsPage() {
   const title = 'font-medium text-gray-900 dark:text-white';
 
   return (
-    <PageLayout activePath='/settings'>
+    <Suspense><PageLayout activePath='/settings'>
       <div className='mx-auto max-w-3xl px-4 py-8 sm:px-8'>
         <h1 className='text-2xl font-bold text-gray-900 dark:text-white'>设置</h1>
         <p className='mt-2 text-sm leading-6 text-gray-500 dark:text-gray-400'>以下设置保存在本机浏览器（localStorage），只影响当前设备，不会修改部署环境变量，也不会修改访问密码。</p>
@@ -83,6 +83,6 @@ export default function SettingsPage() {
           {saved && <span className='text-sm text-green-600'>已保存到本地</span>}
         </div>
       </div>
-    </PageLayout>
+    </PageLayout></Suspense>
   );
 }
