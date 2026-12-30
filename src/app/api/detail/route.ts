@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { API_CONFIG, ApiSite, getApiSites, getCacheTime } from '@/lib/config';
 import { VideoDetail } from '@/lib/types';
-import { cleanHtmlTags } from '@/lib/utils';
+import { mergeApiSites, parseCustomApiSitesFromCookie } from '@/lib/custom-sources'; import { cleanHtmlTags } from '@/lib/utils';
 
 // 匹配 m3u8 链接的正则
 const M3U8_PATTERN = /(https?:\/\/[^"'\s]+?\.m3u8)/g;
@@ -161,7 +161,7 @@ async function getDetailFromApi(
 // 获取视频详情的主要方法
 async function getVideoDetail(
   id: string,
-  sourceCode: string
+  sourceCode: string, cookieHeader: string | null
 ): Promise<VideoDetail> {
   if (!id) {
     throw new Error('缺少视频ID参数');
@@ -171,7 +171,7 @@ async function getVideoDetail(
     throw new Error('无效的视频ID格式');
   }
 
-  const apiSites = getApiSites();
+  const apiSites = mergeApiSites(getApiSites(), parseCustomApiSitesFromCookie(cookieHeader));
   const apiSite = apiSites.find((site) => site.key === sourceCode);
 
   if (!apiSite) {
@@ -197,7 +197,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const result = await getVideoDetail(id, sourceCode);
+    const result = await getVideoDetail(id, sourceCode, request.headers.get('cookie'));
     const cacheTime = getCacheTime();
 
     return NextResponse.json(result, {
