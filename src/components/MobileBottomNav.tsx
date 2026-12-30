@@ -7,6 +7,7 @@ import {
   MessageCircleHeart,
   MountainSnow,
   Search,
+  Settings,
   Star,
   Swords,
   Tv,
@@ -59,6 +60,7 @@ const MobileBottomNav = ({ activePath }: MobileBottomNavProps) => {
     },
     { icon: MountainSnow, label: '日剧', href: '/douban?type=tv&tag=日剧' },
     { icon: VenetianMask, label: '日漫', href: '/douban?type=tv&tag=日本动画' },
+    { icon: Settings, label: '设置', href: '/settings' },
   ];
 
   const isActive = (href: string) => {
