@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState , ,Suspense} from 'react';
+import { useEffect, useState ,Suspense} from 'react';
 
 import PageLayout from '@/components/PageLayout';
 
