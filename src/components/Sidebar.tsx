@@ -156,7 +156,7 @@ const Sidebar = ({ onToggle, activePath = '/' }: SidebarProps) => {
       href: '/douban?type=tv&tag=韩剧',
     },
     { icon: MountainSnow, label: '日剧', href: '/douban?type=tv&tag=日剧' },
-    { icon: VenetianMask, label: '日漫', href: '/douban?type=tv&tag=日本动画' }
+    { icon: VenetianMask, label: '日漫', href: '/douban?type=tv&tag=日本动画' },
     { icon: Settings, label: '设置', href: '/settings' },
   ];
 
