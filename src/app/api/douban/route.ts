@@ -107,7 +107,7 @@ export async function GET(request: Request) {
     // 转换数据格式
     const list: DoubanItem[] = doubanData.subjects.map((item) => ({
       title: item.title,
-      poster: item.cover,
+      poster: `/api/image?url=${encodeURIComponent(item.cover)}`,
       rate: item.rate,
     }));
 
@@ -176,7 +176,7 @@ function handleTop250(pageStart: number) {
 
         movies.push({
           title: title,
-          poster: processedCover,
+          poster: `/api/image?url=${encodeURIComponent(processedCover)}`,
           rate: rate,
         });
       }
