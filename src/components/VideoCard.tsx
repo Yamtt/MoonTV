@@ -156,7 +156,7 @@ export default function VideoCard({
         {/* 海报图片 - 2:3 比例 */}
         <div className='relative aspect-[2/3] w-full overflow-hidden rounded-md'>
           <Image
-            src={poster}
+            src={poster.startsWith('http') && poster.includes('doubanio.com') ? `/api/image?url=${encodeURIComponent(poster)}` : poster}
             alt={title}
             fill
             className='object-cover'
