@@ -13,21 +13,16 @@ function LoginPageClient() {
     e.preventDefault();
     setError(null);
     if (!username || !password) return;
-    try {
-      setLoading(true);
-      const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: username.trim(), password }) });
-      if (res.ok) {
-        localStorage.setItem('username', username.trim());
-        localStorage.setItem('password', password);
-        document.cookie = `auth=${encodeURIComponent(password)}; path=/; max-age=${7 * 24 * 60 * 60}`;
-        router.replace(searchParams.get('redirect') || '/');
-      } else {
-        setError('账号或密码错误，请重试');
-      }
-    } catch (error) {
-      setError('网络错误，请稍后重试');
-    } finally {
-      setLoading(false);
+    setLoading(true);
+    const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: username.trim(), password }) }).catch(() => null);
+    setLoading(false);
+    if (res && res.ok) {
+      localStorage.setItem('username', username.trim());
+      localStorage.setItem('password', password);
+      document.cookie = `auth=${encodeURIComponent(password)}; path=/; max-age=${7 * 24 * 60 * 60}`;
+      router.replace(searchParams.get('redirect') || '/');
+    } else {
+      setError(res ? '账号或密码错误，请重试' : '网络错误，请稍后重试');
     }
   };
   return (
@@ -51,4 +46,6 @@ function LoginPageClient() {
     </div>
   );
 }
-export default function LoginPage() { return (<Suspense><LoginPageClient /></Suspense>); }
+export default function LoginPage() {
+  return (<Suspense><LoginPageClient /></Suspense>);
+}
