@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { API_CONFIG, ApiSite, getApiSites, getCacheTime } from '@/lib/config';
-import { cleanHtmlTags } from '@/lib/utils';
+
+import { mergeApiSites, parseCustomApiSitesFromCookie } from '@/lib/custom-sources';import { cleanHtmlTags } from '@/lib/utils';
 
 export const runtime = 'edge';
 
@@ -216,7 +217,7 @@ export async function GET(request: Request) {
     );
   }
 
-  const apiSites = getApiSites();
+  const apiSites = mergeApiSites(getApiSites(), parseCustomApiSitesFromCookie(request.headers.get('cookie')));
   const searchPromises = apiSites.map((site) => searchFromApi(site, query));
 
   try {
@@ -236,3 +237,4 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: '搜索失败' }, { status: 500 });
   }
 }
+import { mergeApiSites, parseCustomApiSitesFromCookie } 
