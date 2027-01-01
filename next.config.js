@@ -1,65 +1,45 @@
 /** @type {import('next').NextConfig} */
 /* eslint-disable @typescript-eslint/no-var-requires */
 const nextConfig = {
-  eslint: {
-    dirs: ['src'],
-  },
-
+  eslint: { dirs: ['src'] },
   reactStrictMode: true,
   swcMinify: true,
-
-  // Uncoment to add domain whitelist
+  compress: true,
+  poweredByHeader: false,
+  productionBrowserSourceMaps: false,
+  experimental: { optimizePackageImports: ['lucide-react'] },
   images: {
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-      {
-        protocol: 'http',
-        hostname: '**',
-      },
+      { protocol: 'https', hostname: '**' },
+      { protocol: 'http', hostname: '**' },
     ],
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 604800,
+    deviceSizes: [360, 480, 640, 750, 828, 1080, 1200],
+    imageSizes: [64, 96, 128, 256, 384],
   },
-
+  async headers() {
+    return [
+      { source: '/_next/static/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
+      { source: '/api/image', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400' }] },
+      { source: '/api/douban/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=300, s-maxage=1800, stale-while-revalidate=3600' }] },
+      { source: '/:all*(svg|jpg|jpeg|png|webp|avif|ico|woff2)', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, s-maxage=2592000, stale-while-revalidate=86400' }] },
+    ];
+  },
   webpack(config) {
-    // Grab the existing rule that handles SVG imports
-    const fileLoaderRule = config.module.rules.find((rule) =>
-      rule.test?.test?.('.svg')
-    );
-
+    const fileLoaderRule = config.module.rules.find((rule) => rule.test?.test?.('.svg'));
     config.module.rules.push(
-      // Reapply the existing rule, but only for svg imports ending in ?url
-      {
-        ...fileLoaderRule,
-        test: /\.svg$/i,
-        resourceQuery: /url/, // *.svg?url
-      },
-      // Convert all other *.svg imports to React components
-      {
-        test: /\.svg$/i,
-        issuer: { not: /\.(css|scss|sass)$/ },
-        resourceQuery: { not: /url/ }, // exclude if *.svg?url
-        loader: '@svgr/webpack',
-        options: {
-          dimensions: false,
-          titleProp: true,
-        },
-      }
+      { ...fileLoaderRule, test: /\.svg$/i, resourceQuery: /url/ },
+      { test: /\.svg$/i, issuer: fileLoaderRule.issuer, resourceQuery: { not: [...fileLoaderRule.resourceQuery.not, /url/] }, use: ['@svgr/webpack'] }
     );
-
-    // Modify the file loader rule to ignore *.svg, since we have it handled now.
     fileLoaderRule.exclude = /\.svg$/i;
-
     return config;
   },
 };
 
-const withPWA = require('next-pwa')({
-  dest: 'public',
-  disable: true,
-  register: true,
-  skipWaiting: true,
-});
+const { setupDevPlatform } = require('@cloudflare/next-on-pages/next-dev');
+if (process.env.NODE_ENV === 'development') {
+  setupDevPlatform();
+}
 
-module.exports = withPWA(nextConfig);
+module.exports = nextConfig;
